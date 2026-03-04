@@ -76,7 +76,6 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - The save format is more efficient, but very large banks (especially with auto-sorting) can slow down.
 
 
-
 ## Tips
 - Set start options in settings to apply to future runs.
 - To maintain performance in long runs, discard unused wands and mixed flasks/pouches.
@@ -84,27 +83,19 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - Disable Auto-Sorting for extremely large banks.
 - Use hotkeys for global pickup/spitout (or set them in M-Nee if you use it).
 
-
 ## Thanks
-- Thanks to Soler91 (original mod author) for the original Player Bank.
-- Thanks to Rib for the updated NT-Bank UI inspiration.
-- Thanks to Lamia for textbox and hotkey/settings code.
-- Thanks to the Noita community for support and feedback.
-
-
+- Thanks to [Soler91](https://steamcommunity.com/id/Soler91) (original mod author) for the original Player Bank.
+- Thanks to [Rib](https://steamcommunity.com/profiles/76561198068438244) for the updated NT-Bank UI inspiration.
+- Thanks to [Lamia](https://steamcommunity.com/id/lamia_zamia) for textbox and hotkey/settings code.
+- Thanks to the great people on the Noita Discord for answering questions and helping with problems. :D
 
 ## Feature Requests
 If you have feature requests, comment on the Steam Workshop page or contact Discord: `@felixfex`.
 
-
 ## Bugs
 If you find bugs, report them in the Steam Workshop comments or contact Discord: `@felixfex`.
 
-
 ## Disclaimer
 > This update WILL break any Banks in existing runs. Start a new run when using this update for the first time. Existing Banks may appear empty but the mod should not crash.
-
-
----
 
 **Rating is appreciated** if you like the mod, it helps and motivates further updates. :)
