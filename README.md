@@ -71,17 +71,19 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - Tabs include buttons for sorting by parameters; left-click to add a parameter, right-click to exclusively select it.
 
 ### Item Stacks
-- Items stack infinitely in the Bank; display shows up to `99` then `99+`.
-- Wands do not stack, but wand stripping allows storing many spells without using wand slots.
-- The save format is more efficient, but very large banks (especially with auto-sorting) can slow down.
+- Items stack in the Bank infinitely, so you can have many of the same item without taking additional space. The display shows up to 99 and then shows "99+."
+- Wands do not stack, but with wand stripping you can store many spells from wands in the Bank without consuming much space.
+- Because of the more efficient save format, you can generally store many more items without major performance issues, but very large banks (especially with auto-sorting enabled) can still cause slowdowns.
+
 
 
 ## Tips
-- Set start options in settings to apply to future runs.
-- To maintain performance in long runs, discard unused wands and mixed flasks/pouches.
-- Keep Wand Stripping enabled for better performance when storing many wands.
-- Disable Auto-Sorting for extremely large banks.
-- Use hotkeys for global pickup/spitout (or set them in M-Nee if you use it).
+- Go to your settings and set the start options; every future run will use these options when spawning.
+- To keep performance up in very long runs, discard unused wands, they clog the Bank and are not stackable. The same applies to mixed flasks or pouches.
+- Keep Wand Stripping enabled: stripped wands are cheaper performance-wise than unstripped ones, which helps if you have many wands in the Bank.
+- Keep Auto-Sorting disabled if you have a very large number of items in the Bank.
+- For global pickup/spitout, you can set hotkeys, I use them quite often, especially global-pickup for throwing items without picking them up again. So make sure to set them to your preferences.
+- If you use M-Nee you can set hotkeys within the M-Nee settings instead of using the built-in ones.
 
 ## Thanks
 - Thanks to [Soler91](https://steamcommunity.com/id/Soler91) (original mod author) for the original Player Bank.
@@ -90,10 +92,10 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - Thanks to the great people on the Noita Discord for answering questions and helping with problems. :D
 
 ## Feature Requests
-If you have feature requests, comment on the Steam Workshop page or contact Discord: `@felixfex`.
+If you have feature requests, comment on the Steam Workshop page or contact Discord: `@Felixfex`.
 
 ## Bugs
-If you find bugs, report them in the Steam Workshop comments or contact Discord: `@felixfex`.
+If you find bugs, report them in the Steam Workshop comments or contact Discord: `@Felixfex`.
 
 ## Disclaimer
 > This update WILL break any Banks in existing runs. Start a new run when using this update for the first time. Existing Banks may appear empty but the mod should not crash.
