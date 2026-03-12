@@ -258,3 +258,12 @@ function GetStuff(data)
     ret.h = tonumber(table.remove(data,1))
     return ret
 end
+
+function Empty_container_of_materials(idx)
+  for _ = 1, 1000 do -- avoid infinite loop
+    local material = GetMaterialInventoryMainMaterial(idx)
+    if material <= 0 then break end
+    local matname = CellFactory_GetName(material)
+    AddMaterialInventoryMaterial(idx, matname, 0)
+  end
+end

@@ -75,7 +75,8 @@ function SpawnWand(wand, x, y)
 end
 
 function SpawnFlask(contents, x,y)
-    local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_flask.xml", x, y)
+    --local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_flask.xml", x, y)
+    local flask = EntityLoad("data/entities/items/pickup/potion_empty.xml", x, y)
     for i, inv in ipairs(contents) do
         AddMaterialInventoryMaterial(flask, CellFactory_GetName(inv.id), inv.amount)
     end
@@ -83,8 +84,11 @@ function SpawnFlask(contents, x,y)
 end
 
 function SpawnPowderStash(contents, x,y)
-    local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_powder_stash.xml", x, y)
+    --local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_powder_stash.xml", x, y)
+    local flask = EntityLoad("data/entities/items/pickup/powder_stash.xml", x, y)
+    Empty_container_of_materials(flask)
     for i, inv in ipairs(contents) do
+        
         AddMaterialInventoryMaterial(flask, CellFactory_GetName(inv.id), inv.amount)
     end
     GamePickUpInventoryItem(GetPlayer(), flask, false)
@@ -300,6 +304,10 @@ function Pickup(x, y)
         local flask_inventory = nil
         for _, flask_id in ipairs(flasks) do
             local in_world = false
+            local mimic_potion = EntityHasTag(flask_id, "mimic_potion")
+            if (mimic_potion) then
+                return
+            end
             local components = EntityGetComponent(flask_id, "PhysicsBodyComponent")
             local inventory = EntityGetFirstComponentIncludingDisabled(flask_id, "MaterialInventoryComponent")
             if (components ~= nil and inventory ~= nil) then
