@@ -30,13 +30,17 @@
         offset.y="-0.5" >
     </HotspotComponent>
 
-   <Base file="data/entities/base_item.xml" >
-        <ItemComponent
-            item_name="NT wand"
-            remove_on_death="1"
-            collect_nondefault_actions="1" >
-        </ItemComponent>
-   </Base>
+    <Base file="data/entities/base_item.xml" >
+            <ItemComponent
+                item_name="NT wand"
+                remove_on_death="1"
+                collect_nondefault_actions="1" >
+            </ItemComponent>
+    </Base>
+
+    <ItemAlchemyComponent
+		_tags="enabled_in_world">
+	</ItemAlchemyComponent>
 
     <Base file="data/entities/base_wand_pickup.xml" > <LuaComponent _enabled="0" script_item_picked_up="" /> </Base>
 <ManaReloaderComponent

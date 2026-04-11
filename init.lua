@@ -16,6 +16,11 @@ Sort_items = false
 Refreshed_this_frame = false
 Strip_spells_from_wands = false
 Auto_sort = false
+Drop_Item = false
+Drop_Item_Hotkey = false
+Drop_Item_Hotkey_hold = false
+local drop_item_cooldown = 15
+local drop_item_cooldown_current = 0
 ModLuaFileAppend("data/scripts/biomes/temple_altar.lua", "mods/advanced_inventory/files/append/co_op_mail.lua")
 ModLuaFileAppend("data/scripts/biomes/boss_arena.lua", "mods/advanced_inventory/files/append/co_op_mail.lua")
 
@@ -28,6 +33,7 @@ if ModIsEnabled("mnee") and mnee_hotkeys_enabled then
 	ModLuaFileAppend("mods/mnee/bindings.lua", "mods/advanced_inventory/mnee.lua")
 	dofile_once("mods/mnee/lib.lua")
 end
+
 
 function OnWorldPreUpdate()
     dofile("mods/advanced_inventory/files/scripts/ui.lua")
@@ -88,7 +94,7 @@ function OnWorldPostUpdate()
     local global_pickup = GlobalsGetValue("ADV_INV_GLOBAL_PICKUP")
     local global_spitout = GlobalsGetValue("ADV_INV_GLOBAL_SPITOUT")
     if(NT ~= nil and NT.initialized) then 
-        if(updateTimer >= 15) then
+        if(updateTimer % 3 == 0) then
             if(global_pickup == "1") then
                 Eat_item()
             end
@@ -104,7 +110,7 @@ function OnWorldPostUpdate()
 
     -- M-Nee hotkey handling
     if mnee_hotkeys_enabled then
-        if (ModIsEnabled("mnee") and get_binding_pressed("GlobalPickup", "Pickup")) 
+        if (get_binding_pressed("GlobalPickup", "Pickup")) 
         then
             if (global_pickup == "0") then
                     GlobalsSetValue("ADV_INV_GLOBAL_PICKUP", "1")
@@ -115,7 +121,7 @@ function OnWorldPostUpdate()
                     GamePrint("Global Pickup M-Nee: Disabled")
                 end
         end
-        if (ModIsEnabled("mnee") and get_binding_pressed("GlobalPickup", "Spitout"))
+        if (get_binding_pressed("GlobalPickup", "Spitout"))
         then
             if (global_spitout == "0") then
                     GlobalsSetValue("ADV_INV_GLOBAL_SPITOUT", "1")
@@ -126,10 +132,15 @@ function OnWorldPostUpdate()
                     GamePrint("Global Spitout M-Nee: Disabled")
                 end
         end
-        if (ModIsEnabled("mnee") and get_binding_pressed("GlobalPickup", "Bank"))
+        if (get_binding_pressed("GlobalPickup", "Bank"))
         then
             ToggleBank()
         end
+
+        Drop_Item_Hotkey_hold = get_binding_pressed("GlobalPickup", "Drop")
+            
+
+
     else
 
     -- regular hotkeys if M-Nee hotkeys are not enabled
@@ -157,7 +168,32 @@ function OnWorldPostUpdate()
         if (open_bank_key()) then
             ToggleBank()
         end
+        if ModIsEnabled("quick_drop") then
+            local keycode = tonumber(ModSettingGet("quick_drop.hotkey")) or 0
+            local type = ModSettingGet("quick_drop.hotkey_type")
+            local is_mouse = type == "mouse"
+            Drop_Item_Hotkey_hold = is_mouse and InputIsMouseButtonJustDown(keycode) or InputIsKeyJustDown(keycode)
+        else
+            Drop_Item_Hotkey_hold = mod_util:get_hotkey("drop_item_hotkey")
+        end
+        -- Todo: Start Cooldown for Drop Item Hotkey to prevent multiple drops in one key pressed
+        
+        if (Drop_Item_Hotkey_hold and drop_item_cooldown_current <= 0) then
+            Drop_Item_Hotkey = true
+            drop_item_cooldown_current = drop_item_cooldown
+        end
+
+        if (not Drop_Item_Hotkey_hold and drop_item_cooldown_current <= 0) then
+            Drop_Item_Hotkey = false
+        end
+
+        if (drop_item_cooldown_current > 0) then
+            drop_item_cooldown_current = drop_item_cooldown_current - 1
+        end
+
     end
+
+    
 end
 
 

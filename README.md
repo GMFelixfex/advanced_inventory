@@ -75,7 +75,15 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - Wands do not stack, but with wand stripping you can store many spells from wands in the Bank without consuming much space.
 - Because of the more efficient save format, you can generally store many more items without major performance issues, but very large banks (especially with auto-sorting enabled) can still cause slowdowns.
 
+## Hotkeys
+- Open/Close Bank: `B` (configurable)
+- Drop Item: `D` (configurable)
+- Global Pickup: `V` (configurable)
+- Global Spit-out: `N` (configurable)
 
+## Compatibility
+- M-Nee: A Hotkey framework, allows you to set hotkeys for the Bank features within the M-Nee settings instead of using the built-in ones.
+- Quick-Drop: The drop Item Hotkey gets replaced by the Quick-Drop hotkey when Quick-Drop is installed, so you can use the same hotkey for both features without conflicts.
 
 ## Tips
 - Go to your settings and set the start options; every future run will use these options when spawning.
@@ -90,6 +98,12 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 - Thanks to [Rib](https://steamcommunity.com/profiles/76561198068438244) for the updated NT-Bank UI inspiration.
 - Thanks to [Lamia](https://steamcommunity.com/id/lamia_zamia) for textbox and hotkey/settings code.
 - Thanks to the great people on the Noita Discord for answering questions and helping with problems. :D
+
+## Planned Features:
+- Compatibility for all Pickups including modded ones
+- Hold-Hotkey for picking item up instead of toggling global pickup
+- Testing with Entangled Worlds and other mods to ensure compatibility
+
 
 ## Feature Requests
 If you have feature requests, comment on the Steam Workshop page or contact Discord: `@Felixfex`.

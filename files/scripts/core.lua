@@ -27,12 +27,24 @@ function SpawnSpell(item, x, y)
     if (item_comp ~= nil) then
         ComponentSetValue2(item_comp, "uses_remaining", item.usesRemaining)
     end
-    GamePickUpInventoryItem(GetPlayer(), action_entity_id, false)
+    return action_entity_id
 end
 
 function SpawnWand(wand, x, y)
     local force_unshuffle = GlobalsGetValue( "PERK_NO_MORE_SHUFFLE_WANDS", "0" ) == "1"
     local wand_entity = EntityLoad("mods/advanced_inventory/files/entities/wand.xml")
+    if (wand.stats.ui_name == "$item_kantele") then
+        wand_entity = EntityLoad("data/entities/items/kantele.xml", x, y) 
+    end
+    if (wand.stats.ui_name == "$item_leukaluu") then
+        wand_entity = EntityLoad("data/entities/items/wand_leukaluu.xml", x, y)
+    end
+    if (wand.stats.ui_name == "$item_leukaluu_kantele") then
+        wand_entity = EntityLoad("data/entities/items/leukaluu_kantele.xml", x, y)
+    end
+
+
+
     local ability_comp = EntityGetFirstComponentIncludingDisabled(wand_entity, "AbilityComponent")
     local item_comp = EntityGetFirstComponentIncludingDisabled(wand_entity, "ItemComponent")
     
@@ -70,87 +82,104 @@ function SpawnWand(wand, x, y)
             AddGunActionWithUses(wand_entity, spell.gameId, spell.usesRemaining)
         end
     end
+    
     EntitySetTransform(wand_entity, x, y)
-    GamePickUpInventoryItem(GetPlayer(), wand_entity, false)
+    return wand_entity
 end
 
 function SpawnFlask(contents, x,y)
-    --local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_flask.xml", x, y)
     local flask = EntityLoad("data/entities/items/pickup/potion_empty.xml", x, y)
     for i, inv in ipairs(contents) do
         AddMaterialInventoryMaterial(flask, CellFactory_GetName(inv.id), inv.amount)
     end
-    GamePickUpInventoryItem(GetPlayer(), flask, false)
+    return flask
 end
 
 function SpawnPowderStash(contents, x,y)
-    --local flask = EntityLoad("mods/advanced_inventory/files/entities/empty_powder_stash.xml", x, y)
     local flask = EntityLoad("data/entities/items/pickup/powder_stash.xml", x, y)
     Empty_container_of_materials(flask)
     for i, inv in ipairs(contents) do
         
         AddMaterialInventoryMaterial(flask, CellFactory_GetName(inv.id), inv.amount)
     end
-    GamePickUpInventoryItem(GetPlayer(), flask, false)
+    return flask
 end
+
+function SpawnItem(path , x, y)
+    local item = EntityLoad(path, x, y)
+    return item
+end
+
 
 
 function Spitout(x, y)
     local queue = json.decode(NT.queuedItems)
     if (#queue > 0) then
         for index, item in ipairs(queue) do
+            local ret_item = nil
             if (item.gameId ~= nil) then --spell
-                SpawnSpell(item, x, y)
+                ret_item = SpawnSpell(item, x, y)
             elseif (item.stats ~= nil) then --wand
-                SpawnWand(item, x, y)
+                ret_item = SpawnWand(item, x, y)
             elseif (item.content ~= nil) then
                 if (item.isChest) then
-                    SpawnPowderStash(item.content, x, y)
+                    ret_item = SpawnPowderStash(item.content, x, y)
                 else
-                    SpawnFlask(item.content, x, y)
+                    ret_item = SpawnFlask(item.content, x, y)
                 end
             elseif (item.path ~= nil) then
-                local spawneditem = EntityLoad(item.path, x, y)
-                GamePickUpInventoryItem(GetPlayer(), spawneditem, false)
+                ret_item = SpawnItem(item.path, x, y)
             end
+            --print("Spit out item: " .. tostring(ret_item) .. " from queue item: " .. json.encode(item))
+
+            if Drop_Item then
+                Drop_Item = false
+            else
+                if (ret_item ~= nil) then
+                    GamePickUpInventoryItem(GetPlayer(), ret_item, false)
+                end
+            end
+
         end
+        
+
+
         NT.queuedItems = "[]"
         EntityLoad("data/entities/particles/poof_pink.xml", x, y)
     end
 end
 
 function Pickup(x, y)
-    -- tags -> card_actions | tablet | wand | item_physics
-    local card_actions = EntityGetWithTag("card_action")
-    local wands = EntityGetWithTag("wand")
-    local tablets = EntityGetWithTag("tablet") or {}
-    local moons = EntityGetWithTag("moon_energy") or {}
-    local flasks = EntityGetWithTag("item_physics") or {}
-    
+    -- tags -> card_actions | tablet | wand | item_pickup
+    local radius = 24
+    local card_actions = EntityGetInRadiusWithTag(x, y, radius, "card_action")
+    local wands = EntityGetInRadiusWithTag(x, y, radius, "wand")
+    local tablets = EntityGetInRadiusWithTag(x, y, radius, "tablet") or {}
+    local item_pickups = EntityGetInRadiusWithTag(x, y, radius, "item_pickup") or {}
+
     for _, id in pairs(tablets) do
-        table.insert(flasks, id)
+        table.insert(item_pickups, id)
     end
-    for _, id in pairs(moons) do
-        table.insert(flasks, id)
-    end
+
+
+
     if (#card_actions > 0) then
         for _, spell_id in ipairs(card_actions) do
             local in_world = false
-            local has_cost = true
+            local has_no_cost = true
             local components = EntityGetComponent(spell_id, "SimplePhysicsComponent")
             local card_cost = EntityGetComponent(spell_id, "ItemCostComponent")
             if (components ~= nil) then
                 in_world = true
             end
             if (card_cost ~= nil) then
-                has_cost = false
+                has_no_cost = false
             end
             local tx, ty = EntityGetTransform(spell_id)
 
-            if (in_world and has_cost) then
-                local distance = math.abs(x - tx) + math.abs(y - ty)
+            if (in_world and has_no_cost) then
                 local parent = EntityGetParent(spell_id)
-                if (distance < 24 and parent == 0) then
+                if (parent == 0) then
                     local item = EntityGetFirstComponent(spell_id, "ItemComponent")
                     local item_component = EntityGetFirstComponent(spell_id, "ItemActionComponent")
                     local uses_remaining = ComponentGetValue2(item, "uses_remaining")
@@ -161,9 +190,6 @@ function Pickup(x, y)
                         if (item.gameId == action_id) then
                             if (uses_remaining == item.usesRemaining) then
                                 itemCount = item.itemCount + 1
-                                --RemoveItemWithId(InsertQueue, item.id)
-                                --table.remove(InsertQueue, index)
-                                --table.insert(InsertQueue, {type="s", gameId=action_id, usesRemaining=uses_remaining, itemCount=itemCount})
                                 InsertQueue[index] = {type="s", gameId=action_id, usesRemaining=uses_remaining, itemCount=itemCount}
                                 foundInInsert = true
                                 break
@@ -193,21 +219,17 @@ function Pickup(x, y)
 
             tx, ty = EntityGetTransform(wand_id)
             if (in_world and wand == nil) then
-                local distance = math.abs(x - tx) + math.abs(y - ty)
-                if (distance < 24) then
-                    wand = wand_id
-                    local ability_comp = EntityGetFirstComponentIncludingDisabled(wand_id, "AbilityComponent")
-                    item_comp = EntityGetFirstComponentIncludingDisabled(wand_id, "ItemComponent")
-                    wand_sprite = ComponentGetValue2(item_comp, "ui_sprite")
-                    if (wand_sprite ~= nil and #wand_sprite == 0) then
-                        wand_sprite = ComponentGetValue2(ability_comp, "sprite_file")
-                    end
+                wand = wand_id
+                local ability_comp = EntityGetFirstComponentIncludingDisabled(wand_id, "AbilityComponent")
+                item_comp = EntityGetFirstComponentIncludingDisabled(wand_id, "ItemComponent")
+                wand_sprite = ComponentGetValue2(item_comp, "ui_sprite")
+                if (wand_sprite ~= nil and #wand_sprite == 0) then
+                    wand_sprite = ComponentGetValue2(ability_comp, "sprite_file")
                 end
             end
             
 
             if wand ~= nil then
-                --print("Found wand: " .. tostring(wand) .. " Sprite: " .. tostring(wand_sprite))
                 local serialized = {}
                 
                 local ability_comp = EntityGetFirstComponentIncludingDisabled(wand, "AbilityComponent")
@@ -221,6 +243,8 @@ function Pickup(x, y)
                     serialized.named = false
                     serialized.ui_name = ""
                 end
+                --print("Name: " .. tostring(serialized.ui_name) .. " Named: " .. tostring(serialized.named))
+                --print("Sprite: " .. tostring(wand_sprite))
                 serialized.sprite = wand_sprite
                 
                 serialized.mana_max = ComponentGetValue2(ability_comp, "mana_max")
@@ -254,7 +278,6 @@ function Pickup(x, y)
                             table.insert(always_cast, {gameId=action_id, usesRemaining=-1})
                         else
                             if (Strip_spells_from_wands) then
-                                -- Check if action_id is already in the insertDeck table if yes increase the ItemCount by 1, if not add it to the insertDeck table with ItemCount 1
                                 local found = false
                                 for index, item in ipairs(insertDeck) do
                                     if (item.gameId == action_id and item.usesRemaining == uses_remaining) then
@@ -272,9 +295,8 @@ function Pickup(x, y)
                         end
                     end
                 end
-                -- check if insertDeck has items if yes, check the wsQueue if there are items with the same gameId and usesRemaining, if yes increase the itemCount of the item in the wsQueue and add an additional entry to the msg table
+                
                 if (Strip_spells_from_wands) then
-                    --print("Processing insertDeck for wand: " .. json.encode(insertDeck))
                     for _, item in ipairs(insertDeck) do
                         local itemCount = item.itemCount
                         local foundInInsert = false
@@ -290,7 +312,6 @@ function Pickup(x, y)
                         end
                     end
                 end
-                --print("Adding wand to queue: " .. json.encode(serialized) .. " Always Cast: " .. json.encode(always_cast) .. " Deck: " .. json.encode(deck))
 
                 table.insert(InsertQueue, {type="w", stats = serialized, always_cast = always_cast, deck = deck})
                 EntityLoad("data/entities/particles/poof_pink.xml", x, y)
@@ -299,10 +320,10 @@ function Pickup(x, y)
         end
     end
 
-    if (#flasks > 0) then
+    if (#item_pickups > 0) then
         local flask = nil
         local flask_inventory = nil
-        for _, flask_id in ipairs(flasks) do
+        for _, flask_id in ipairs(item_pickups) do
             local in_world = false
             local mimic_potion = EntityHasTag(flask_id, "mimic_potion")
             if (mimic_potion) then
@@ -316,16 +337,14 @@ function Pickup(x, y)
 
             tx, ty = EntityGetTransform(flask_id)
             if (in_world and flask == nil) then
-                local distance = math.abs(x - tx) + math.abs(y - ty)
-                if (distance < 24) then
-                    flask = flask_id
-                    flask_inventory = inventory
-                end
+                flask = flask_id
+                flask_inventory = inventory
             end
         end
 
         if flask ~= nil then
             local count_per_material_type = ComponentGetValue2(flask_inventory, "count_per_material_type")
+            --print("Found flask with inventory: " .. json.encode(count_per_material_type))
             local item_comp = EntityGetFirstComponent(flask, "ItemComponent")
             local is_chest = ComponentGetValue2(item_comp, "item_name") == "$item_powder_stash_3"
             local serialized = {}
@@ -340,6 +359,7 @@ function Pickup(x, y)
             
             for k, v in pairs(count_per_material_type) do
                 if v ~= 0 then
+                    --print("Found " .. v .. " of " .. CellFactory_GetUIName(k-1))
                     table.insert( serialized.content, {id = k-1, amount = v} )
                 end
             end
@@ -347,7 +367,6 @@ function Pickup(x, y)
                 table.insert(serialized.content, {id=0, amount=0})
             end
 
-            -- merge with existing queued/banked flasks (by content + chest flag)
             local itemCount = 1
             local foundInInsert = false
             for index, item in ipairs(InsertQueue) do
@@ -361,51 +380,58 @@ function Pickup(x, y)
             if (not foundInInsert) then
                 table.insert(InsertQueue, {type="f", content=serialized.content, isChest=serialized.isChest, color=serialized.color, itemCount=itemCount})
             end
+            --print("Adding flask to queue: " .. json.encode(serialized))
             EntityLoad("data/entities/particles/poof_pink.xml", x, y)
             EntityKill(flask)
         end
     end
 
-    if (#flasks > 0 ) then
+    if (#item_pickups > 0 ) then
         local items = {}
-        for _, item_entity in ipairs(flasks) do
+        for _, item_entity in ipairs(item_pickups) do
             local in_world = false
+            local tags = EntityGetTags(item_entity) or {}
             local components = EntityGetComponent(item_entity, "PhysicsBodyComponent")
             local inventory = EntityGetFirstComponentIncludingDisabled(item_entity, "MaterialInventoryComponent")
-            if (components ~= nil and inventory == nil) then
+            if (components ~= nil and inventory == nil and string.find(tags, "effectable_prop") == nil and string.find(tags, "essence") == nil and string.find(tags, "drillable") == nil and string.find(tags, "chest") == nil and string.find(tags, "ap_item") == nil) then
                 in_world = true
             end
 
             tx, ty = EntityGetTransform(item_entity)
             if (in_world) then
-                local distance = math.abs(x - tx) + math.abs(y - ty)
-                if (distance < 24) then
-                    table.insert(items, item_entity)
-                end
+                table.insert(items, item_entity)
             end
         end
 
         for _, item_entity in ipairs(items) do
             local path = EntityGetFilename(item_entity)
-            local item_comp = EntityGetFirstComponentIncludingDisabled(item_entity, "ItemComponent")
-            local sprite = ComponentGetValue2(item_comp, "ui_sprite")
-            if (nt_items[path] ~= nil) then
+            -- Check if the path contains the player.xml, if yes ignore it -> Items that were put throught the streaming system and no longer point tot their original entity file but to player.xml
+            -- Prop gonna rework this and jsut child it to the player entity, so this should no longer be an issue but for now we need this check to avoid breaking the items.
+            --print("Found item with path: " .. tostring(path))
+            if (string.find(path, "player.xml") == nil) then
+                
+                local item_comp = EntityGetFirstComponentIncludingDisabled(item_entity, "ItemComponent")
+                local sprite = ComponentGetValue2(item_comp, "ui_sprite")
+                local name = ComponentGetValue2(item_comp, "item_name")
+
                 local itemCount = 1
                 local foundInInsert = false
                 for index, item in ipairs(InsertQueue) do
                     if (item.path ~= nil and item.path == path) then
                         itemCount = item.itemCount + 1
-                        InsertQueue[index] = {type="i", path=path, sprite=sprite, itemCount=itemCount}
+                        InsertQueue[index] = {type="i", path=path, name=name, sprite=sprite, itemCount=itemCount}
                         foundInInsert = true
                         break
                     end
                 end
                 if (not foundInInsert) then
-                    table.insert(InsertQueue, {type="i", path=path, sprite=sprite, itemCount=itemCount})
+                    table.insert(InsertQueue, {type="i", path=path, name=name, sprite=sprite, itemCount=itemCount})
                 end
                 EntityLoad("data/entities/particles/poof_pink.xml", x, y)
                 EntityKill(item_entity)
             end
+            
+            
         end
     end
 end

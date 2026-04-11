@@ -106,6 +106,9 @@ if not initialized then
         [7] = {sprite="data/ui_gfx/inventory/item_bg_passive.png"}, 
     }
 
+
+
+
     function PopulateSpellList()
         dofile_once("data/scripts/gun/gun_enums.lua")
         dofile_once("data/scripts/gun/gun_actions.lua")
@@ -228,14 +231,22 @@ if not initialized then
         return wand_cache[filename]
     end
 
-    local function render_wand(item, x, y, nx, ny, show_owner, force)
-        local left, right, hover = previous_data(gui)
+    local function render_wand(item, x, y, nx, ny, force, hover)
         local wand = get_wand_sprite(item.stats.sprite)
+        local always_casts = item.always_cast or {}
+        if (#always_casts > 0) then
+            GuiZSetForNextWidget(gui, 5)
+            GuiImage(gui, next_id(), x-3, y-3, "mods/advanced_inventory/files/ui/item_wand_ac.png", 1,1.3)
+        else
+            GuiZSetForNextWidget(gui, 5)
+            GuiImage(gui, next_id(), x-3, y-3, "mods/advanced_inventory/files/ui/item_wand_n.png", 1,1.3)
+        end
         if (hover or force) then
             local player = PlayerList[item.sentBy] or {name="Me"}
             local nox, nyx = 5, 0
             GuiZSetForNextWidget(gui, 6)
-            GuiImageNinePiece(gui, next_id, nx, ny, 160, 160, 1)
+            GuiImageNinePiece(gui, next_id(), nx, ny, 160, 160, 1)
+            GuiZSetForNextWidget(gui, 6)
             GuiImage(gui, next_id(), nx + 125, ny + 80, wand.sprite, 1, 2.2, 0, -1.5708)
             GuiZSetForNextWidget(gui, 5)
             if (not force) then
@@ -251,7 +262,6 @@ if not initialized then
                 nyx = nyx + 10
             end
             nyx = nyx + 10
-            local always_casts = item.always_cast or {}
             local deck = item.deck or {}
             if (#always_casts > 0) then
                 GuiZSetForNextWidget(gui, 5)
@@ -281,15 +291,16 @@ if not initialized then
             
         end
 
-        GuiZSetForNextWidget(gui, 7)
+        
         --local wand = get_wand_sprite(item.stats.sprite)
         if (not force) then
+            GuiZSetForNextWidget(gui, 7)
             GuiImage(gui, next_id(), x + wand.ox, y + wand.oy, wand.sprite, 1, 1, 1)
         end
         
     end
 
-    local function draw_item_sprite(item, x,y)
+    local function draw_item_sprite(item, x,y, hover, left, right)
         --GuiZSetForNextWidget(gui, 8)
         if (item.gameId ~= nil) then --spell
             local player = PlayerList[item.sentBy] or {name="Me"}
@@ -334,7 +345,7 @@ if not initialized then
             
         elseif (item.stats ~= nil) then --wand
             local nx, ny = (screen_width / 2) - 260, (screen_height/2) - 95
-            render_wand(item, x, y, nx, ny, true)
+            render_wand(item, x, y, nx, ny, false, hover)
         elseif (item.content ~= nil) then --flask
             local player = PlayerList[item.sentBy] or {name="Me"}
             local container_name = item.isChest and "Powder Pouch" or "Flask"
@@ -360,7 +371,7 @@ if not initialized then
             end
         elseif (item.path ~= nil) then
             local player = PlayerList[item.sentBy] or {name="Me"}
-            local item_name = nt_items[item.path] and nt_items[item.path].name or ""
+            local item_name = item.name or ""
             item_name = GameTextGetTranslatedOrNot(item_name)
             if (player ~= nil) then
                 item_name = item_name .. "\nSent by: " .. player.name
@@ -388,7 +399,9 @@ if not initialized then
         
 
         GuiZSetForNextWidget(gui, 9)
-        if (GuiImageButton(gui, next_id(), x, y, "", "mods/advanced_inventory/files/ui/slot.png")) then
+        GuiImageButton(gui, next_id(), x, y, "", "mods/advanced_inventory/files/ui/slot.png")
+        local left, right, hover = previous_data(gui)
+        if (left or (hover and Drop_Item_Hotkey)) then
             if (item ~= nil) then
                 local wsQueue = json.decode(NT.wsQueue)
                 local item = GetItemWithId(BankItems, item.id)
@@ -409,8 +422,13 @@ if not initialized then
                 end
                 if(GlobalsGetValue("ADV_INV_GLOBAL_SPITOUT")=="0") then 
                     GamePrint("Stay on the left wing altar in the holy mountain to receive your item.")
+                elseif (Drop_Item_Hotkey) then
+                    GamePrint("Item Dropped on the ground.")
+                    Drop_Item_Hotkey = false
+                    Drop_Item = true
                 else
                     GamePrint("Item received, directly into your inventory.")
+
                 end
                 local queue = json.decode(NT.queuedItems)
                 table.insert(queue, item)
@@ -420,7 +438,7 @@ if not initialized then
         end
 
         if (item ~= nil) then
-            draw_item_sprite(item, x, y)
+            draw_item_sprite(item, x, y, hover, left, right)
         end
     end
 
@@ -501,7 +519,7 @@ if not initialized then
                     table.insert(ret, item)
                 end
             elseif (item.path ~= nil) then -- entity item
-                local item_name = nt_items[item.path] and nt_items[item.path].name or ""
+                local item_name = item.name or ""
                 item_name = GameTextGetTranslatedOrNot(item_name)
                 if (string.find(string.lower(item_name), string.lower(filterkey))) then
                     table.insert(ret, item)
@@ -565,7 +583,7 @@ if not initialized then
                 elseif (a.content) then
                     a_name = getLocalizedMaterialName(a.content[1].id) or "Flask"
                 elseif (a.path) then
-                    a_name = nt_items[a.path] and nt_items[a.path].name or ""
+                    a_name = a.name or ""
                     a_name = GameTextGetTranslatedOrNot(a_name)
                 end
 
@@ -576,7 +594,7 @@ if not initialized then
                 elseif (b.content) then
                     b_name = getLocalizedMaterialName(b.content[1].id) or "Flask"
                 elseif (b.path) then
-                    b_name = nt_items[b.path] and nt_items[b.path].name or ""
+                    b_name = b.name or ""
                     b_name = GameTextGetTranslatedOrNot(b_name)
                 end
                 a_name = string.lower(a_name)
@@ -595,7 +613,7 @@ if not initialized then
                 elseif (a.content) then
                     a_name = getLocalizedMaterialName(a.content[1].id) or "Flask"
                 elseif (a.path) then
-                    a_name = nt_items[a.path] and nt_items[a.path].name or ""
+                    a_name = a.name or ""
                     a_name = GameTextGetTranslatedOrNot(a_name)
                 end
 
@@ -606,7 +624,7 @@ if not initialized then
                 elseif (b.content) then
                     b_name = getLocalizedMaterialName(b.content[1].id) or "Flask"
                 elseif (b.path) then
-                    b_name = nt_items[b.path] and nt_items[b.path].name or ""
+                    b_name = b.name or ""
                     b_name = GameTextGetTranslatedOrNot(b_name)
                 end
                 a_name = string.lower(a_name)
@@ -1018,7 +1036,17 @@ if not initialized then
             ToggleBank()
         end
         GuiTooltip(gui, "Item Bank", "")
-        
+        --[[
+        -- Test Button to spawn an item for testing purposes, will be removed eventually
+        if (GuiImageButton(gui, next_id(), 175, 3, "", "mods/advanced_inventory/files/ui/buttons/alpha.png")) then
+            GamePrint("Test Item Spawned")
+            local player = GetPlayer()
+            if (player) then
+                local x, y = EntityGetTransform(player)
+                EntityLoad("data/entities/items/wand_leukaluu.xml", x, y)
+            end
+        end
+        ]]--
         --[[
         if (GuiImageButton(gui, next_id(), 185, 3, "", "mods/advanced_inventory/files/ui/buttons/x_ray.png")) then
             local globalpickup = GlobalsGetValue("ADV_INV_GLOBAL_PICKUP")

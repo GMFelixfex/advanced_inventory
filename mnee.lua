@@ -23,4 +23,12 @@ bindings["GlobalPickup"] = {
 		},
 	},
 
+	Drop = {
+		name = "Drop Item",
+		desc = "Drop the currently hovered item directly to the ground",
+		keys = {
+			g = 1,
+		},
+	},
+
 }
