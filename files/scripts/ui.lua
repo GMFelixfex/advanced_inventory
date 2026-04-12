@@ -246,7 +246,7 @@ if not initialized then
             local nox, nyx = 5, 0
             GuiZSetForNextWidget(gui, 6)
             GuiImageNinePiece(gui, next_id(), nx, ny, 160, 160, 1)
-            GuiZSetForNextWidget(gui, 6)
+            GuiZSetForNextWidget(gui, 5)
             GuiImage(gui, next_id(), nx + 125, ny + 80, wand.sprite, 1, 2.2, 0, -1.5708)
             GuiZSetForNextWidget(gui, 5)
             if (not force) then
