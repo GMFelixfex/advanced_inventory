@@ -174,8 +174,9 @@ function OnWorldPostUpdate()
             local is_mouse = type == "mouse"
             Drop_Item_Hotkey_hold = is_mouse and InputIsMouseButtonJustDown(keycode) or InputIsKeyJustDown(keycode)
         else
-            Drop_Item_Hotkey_hold = mod_util:get_hotkey("drop_item_hotkey")
+            Drop_Item_Hotkey_hold = mod_util:get_hotkey("drop_item_hotkey")()
         end
+
         -- Todo: Start Cooldown for Drop Item Hotkey to prevent multiple drops in one key pressed
         
         if (Drop_Item_Hotkey_hold and drop_item_cooldown_current <= 0) then

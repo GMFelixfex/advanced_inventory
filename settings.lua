@@ -403,7 +403,7 @@ setmetatable(T, mt)
 D = {
 	open_bank_hotkey = "5",
 	open_bank_hotkey_type = "kb",
-	drop_item_hotkey = "7",
+	drop_item_hotkey = "20",
 	drop_item_hotkey_type = "kb",
 	global_pickup_hotkey = "25",
 	global_pickup_hotkey_type = "kb",

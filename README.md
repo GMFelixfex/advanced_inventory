@@ -77,7 +77,7 @@ Click the sort button to cycle options; tooltips show next/previous options (lef
 
 ## Hotkeys
 - Open/Close Bank: `B` (configurable)
-- Drop Item: `D` (configurable)
+- Drop Item: `Q` (configurable)
 - Global Pickup: `V` (configurable)
 - Global Spit-out: `N` (configurable)
 
